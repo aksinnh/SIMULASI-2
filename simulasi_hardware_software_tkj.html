@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Hardware & Software - TKJ</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1628;
+    --bg3: #141d35;
+    --panel: #1a2340;
+    --border: #2a3a6a;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7cff6b;
+    --accent4: #ffd700;
+    --text: #e0e8ff;
+    --text2: #8899cc;
+    --hw-color: #ff6b35;
+    --sw-color: #00d4ff;
+    --glow: 0 0 15px rgba(0,212,255,0.4);
+    --glow2: 0 0 15px rgba(255,107,53,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ANIMATED BACKGROUND */
+  .bg-grid {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
+
+  /* HEADER */
+  .header {
+    position: relative; z-index: 10;
+    background: linear-gradient(135deg, #0f1628 0%, #1a2340 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), #0080ff);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: var(--glow);
+  }
+  .logo-text { font-family: 'Orbitron', monospace; font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+  .logo-sub { font-size: 12px; color: var(--text2); letter-spacing: 2px; }
+
+  .score-bar { display: flex; gap: 20px; }
+  .score-item { text-align: center; }
+  .score-label { font-size: 10px; color: var(--text2); letter-spacing: 2px; text-transform: uppercase; }
+  .score-val { font-family: 'Orbitron', monospace; font-size: 22px; font-weight: 700; color: var(--accent4); }
+
+  /* TABS */
+  .tabs {
+    position: relative; z-index: 10;
+    display: flex; gap: 4px; padding: 12px 24px 0;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    padding: 10px 20px; border: 1px solid transparent;
+    border-bottom: none; border-radius: 8px 8px 0 0;
+    cursor: pointer; font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 1px;
+    color: var(--text2); background: transparent;
+    transition: all 0.2s; position: relative;
+  }
+  .tab:hover { color: var(--text); background: rgba(0,212,255,0.05); }
+  .tab.active {
+    color: var(--accent); background: var(--panel);
+    border-color: var(--border); border-bottom-color: var(--panel);
+  }
+  .tab-num {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--accent2); color: white;
+    font-size: 10px; font-weight: 700; border-radius: 50%;
+    width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+  }
+
+  /* MAIN CONTENT */
+  .main { position: relative; z-index: 5; padding: 24px; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== SCREEN 1: KOMPUTER BUILDER ===== */
+  .builder-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    gap: 20px;
+    min-height: 600px;
+  }
+
+  .parts-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .panel-title {
+    font-family: 'Orbitron', monospace; font-size: 12px;
+    color: var(--accent); letter-spacing: 2px;
+    margin-bottom: 16px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); box-shadow: var(--glow);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  .part-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: grab;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 10px;
+    user-select: none;
+  }
+  .part-item:hover {
+    border-color: var(--hw-color);
+    box-shadow: 0 0 12px rgba(255,107,53,0.3);
+    transform: translateX(3px);
+  }
+  .part-item.dragging { opacity: 0.4; cursor: grabbing; }
+  .part-icon { font-size: 24px; flex-shrink: 0; }
+  .part-name { font-weight: 600; font-size: 14px; color: var(--text); }
+  .part-type {
+    font-size: 10px; letter-spacing: 1px; color: var(--text2);
+    background: rgba(255,107,53,0.15); border: 1px solid rgba(255,107,53,0.3);
+    padding: 2px 6px; border-radius: 4px; color: var(--hw-color);
+    margin-left: auto; white-space: nowrap;
+  }
+  .part-type.soft { background: rgba(0,212,255,0.15); border-color: rgba(0,212,255,0.3); color: var(--sw-color); }
+
+  /* PC CASE */
+  .pc-area {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex; flex-direction: column;
+  }
+
+  .pc-case {
+    flex: 1;
+    background: var(--bg3);
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    position: relative;
+    min-height: 480px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto;
+    gap: 12px;
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+  .pc-case.drag-over { border-color: var(--accent); box-shadow: var(--glow); }
+
+  .slot {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex; align-items: center; gap: 10px;
+    min-height: 72px;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .slot.empty { border-style: dashed; }
+  .slot.correct { border-color: var(--accent3); background: rgba(124,255,107,0.05); }
+  .slot.wrong { border-color: #ff4444; background: rgba(255,68,68,0.05); }
+  .slot-label {
+    position: absolute; top: 4px; left: 8px;
+    font-size: 9px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase;
+  }
+  .slot-icon { font-size: 28px; }
+  .slot-name { font-size: 12px; font-weight: 600; }
+  .slot-desc { font-size: 10px; color: var(--text2); }
+  .slot-badge {
+    position: absolute; top: 4px; right: 8px;
+    font-size: 9px; padding: 2px 5px; border-radius: 3px;
+    font-weight: 700;
+  }
+  .slot-badge.hw { background: rgba(255,107,53,0.2); color: var(--hw-color); }
+  .slot-badge.sw { background: rgba(0,212,255,0.2); color: var(--sw-color); }
+
+  .slot-full {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    animation: placeIn 0.3s ease;
+  }
+  @keyframes placeIn { 0%{transform:scale(0.8);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+  .remove-btn {
+    margin-left: auto; width: 22px; height: 22px;
+    background: rgba(255,68,68,0.2); border: 1px solid #ff4444;
+    border-radius: 50%; cursor: pointer; color: #ff4444;
+    font-size: 12px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .remove-btn:hover { background: rgba(255,68,68,0.4); }
+
+  /* INFO PANEL */
+  .info-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .info-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
+    min-height: 120px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text2);
+  }
+  .info-box.active { border-color: var(--accent); color: var(--text); }
+  .info-title { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .info-category {
+    display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 4px;
+    margin-bottom: 8px; font-weight: 600; letter-spacing: 1px;
+  }
+  .info-category.hardware { background: rgba(255,107,53,0.2); color: var(--hw-color); border: 1px solid rgba(255,107,53,0.4); }
+  .info-category.software { background: rgba(0,212,255,0.2); color: var(--sw-color); border: 1px solid rgba(0,212,255,0.4); }
+
+  .progress-ring {
+    text-align: center; margin-top: 16px;
+  }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+  .ring-fill { fill: none; stroke: var(--accent3); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.5s; }
+  .ring-text { font-family: 'Orbitron', monospace; font-size: 20px; fill: var(--accent3); font-weight: 700; }
+  .ring-label { font-size: 10px; fill: var(--text2); letter-spacing: 1px; }
+
+  /* ACTION BUTTONS */
+  .action-bar { display: flex; gap: 10px; margin-top: 16px; }
+  .btn {
+    flex: 1; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+    font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .btn-primary {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-primary:hover { background: rgba(0,212,255,0.2); box-shadow: var(--glow); }
+  .btn-danger {
+    background: rgba(255,107,53,0.1);
+    border-color: var(--hw-color);
+    color: var(--hw-color);
+  }
+  .btn-danger:hover { background: rgba(255,107,53,0.2); }
+
+  /* ===== SCREEN 2: KATEGORI HUNT ===== */
+  .hunt-header { text-align: center; margin-bottom: 24px; }
+  .hunt-title { font-family: 'Orbitron', monospace; font-size: 28px; font-weight: 900; color: var(--accent); }
+  .hunt-sub { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+  .conveyor {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .conveyor-label {
+    font-size: 11px; color: var(--text2); letter-spacing: 2px;
+    margin-bottom: 12px; text-transform: uppercase;
+  }
+  .conveyor-track {
+    display: flex; gap: 12px;
+    transition: transform 0.5s ease;
+  }
+
+  .item-card {
+    flex-shrink: 0;
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+    min-width: 140px;
+    user-select: none;
+  }
+  .item-card:hover { transform: translateY(-4px); border-color: var(--accent4); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  .item-card.selected { border-color: var(--accent4); background: rgba(255,215,0,0.08); }
+  .item-card.correct-anim { animation: correctPop 0.6s ease forwards; }
+  .item-card.wrong-anim { animation: wrongShake 0.5s ease forwards; }
+  @keyframes correctPop { 0%{transform:scale(1)} 30%{transform:scale(1.2)} 60%{border-color:#7cff6b;background:rgba(124,255,107,0.2)} 100%{opacity:0;transform:scale(0)} }
+  @keyframes wrongShake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+
+  .item-emoji { font-size: 32px; margin-bottom: 6px; }
+  .item-name { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .bin {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 160px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .bin::before {
+    content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s;
+  }
+  .bin.hw-bin::before { background: radial-gradient(circle at center, rgba(255,107,53,0.08), transparent); }
+  .bin.sw-bin::before { background: radial-gradient(circle at center, rgba(0,212,255,0.08), transparent); }
+  .bin:hover::before { opacity: 1; }
+  .bin:hover { transform: translateY(-2px); }
+  .bin.hw-bin { border-color: rgba(255,107,53,0.5); }
+  .bin.sw-bin { border-color: rgba(0,212,255,0.5); }
+  .bin.highlight-hw { border-color: var(--hw-color); box-shadow: 0 0 20px rgba(255,107,53,0.3); }
+  .bin.highlight-sw { border-color: var(--sw-color); box-shadow: 0 0 20px rgba(0,212,255,0.3); }
+
+  .bin-title {
+    font-family: 'Orbitron', monospace; font-size: 16px; font-weight: 700;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+  }
+  .bin-title.hw { color: var(--hw-color); }
+  .bin-title.sw { color: var(--sw-color); }
+  .bin-count { font-size: 12px; color: var(--text2); }
+  .bin-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .bin-tag {
+    font-size: 11px; padding: 3px 8px; border-radius: 4px;
+    font-weight: 600;
+  }
+  .bin-tag.hw { background: rgba(255,107,53,0.15); color: var(--hw-color); border: 1px solid rgba(255,107,53,0.3); }
+  .bin-tag.sw { background: rgba(0,212,255,0.15); color: var(--sw-color); border: 1px solid rgba(0,212,255,0.3); }
+
+  /* ===== SCREEN 3: CARA KERJA ===== */
+  .flowchart-area {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+  }
+  .process-menu {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .process-btn {
+    width: 100%; padding: 12px 14px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 8px;
+    cursor: pointer; text-align: left;
+    font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600;
+    color: var(--text2); transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+  }
+  .process-btn:hover, .process-btn.active {
+    border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.05);
+  }
+  .process-btn .p-icon { font-size: 20px; }
+
+  .flow-display {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .flow-title { font-family: 'Orbitron', monospace; font-size: 16px; color: var(--accent); margin-bottom: 20px; }
+
+  .flow-steps { display: flex; flex-direction: column; gap: 0; }
+  .flow-step {
+    display: flex; align-items: flex-start; gap: 16px;
+    opacity: 0; transform: translateX(-20px);
+    animation: stepIn 0.4s ease forwards;
+  }
+  @keyframes stepIn { to { opacity:1; transform:translateX(0); } }
+  .step-line { display: flex; flex-direction: column; align-items: center; }
+  .step-node {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0; border: 2px solid;
+  }
+  .step-connector {
+    width: 2px; flex: 1; min-height: 24px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    margin: 4px 0;
+  }
+  .step-content { padding: 4px 0 20px; }
+  .step-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .step-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .step-badge {
+    display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 3px;
+    margin-bottom: 6px; font-weight: 700; letter-spacing: 1px;
+  }
+
+  /* ===== SCREEN 4: TROUBLESHOOT ===== */
+  .trouble-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  .monitor-wrap {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+  }
+  .monitor-screen {
+    background: #000;
+    border: 3px solid #333;
+    border-radius: 8px;
+    padding: 20px;
+    min-height: 260px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #00ff41;
+    position: relative;
+    overflow: hidden;
+  }
+  .monitor-screen::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,65,0.02) 2px, rgba(0,255,65,0.02) 4px);
+    pointer-events: none;
+  }
+  .blink { animation: blink 1s step-end infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .log-line { margin: 2px 0; opacity: 0; animation: logFade 0.3s ease forwards; }
+  @keyframes logFade { to{opacity:1} }
+  .log-ok { color: #00ff41; }
+  .log-warn { color: #ffd700; }
+  .log-err { color: #ff4444; }
+  .log-info { color: #00d4ff; }
+
+  .scenario-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  }
+  .scenario-card {
+    background: var(--bg3); border: 1px solid rgba(255,68,68,0.4); border-radius: 8px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .scenario-title { font-size: 14px; font-weight: 700; color: #ff4444; margin-bottom: 6px; }
+  .scenario-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .solution-options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .sol-btn {
+    padding: 10px 12px; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 6px; cursor: pointer; text-align: left;
+    font-family: 'Rajdhani', sans-serif; font-size: 13px; color: var(--text);
+    transition: all 0.2s; font-weight: 600;
+  }
+  .sol-btn:hover { border-color: var(--accent4); color: var(--accent4); }
+  .sol-btn.correct { border-color: var(--accent3); color: var(--accent3); background: rgba(124,255,107,0.08); }
+  .sol-btn.wrong { border-color: #ff4444; color: #ff4444; background: rgba(255,68,68,0.08); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 100;
+    padding: 14px 20px; border-radius: 10px;
+    font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s ease;
+    display: flex; align-items: center; gap: 10px;
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: rgba(124,255,107,0.15); border: 1px solid var(--accent3); color: var(--accent3); }
+  .toast.error { background: rgba(255,68,68,0.15); border: 1px solid #ff4444; color: #ff4444; }
+  .toast.info { background: rgba(0,212,255,0.15); border: 1px solid var(--accent); color: var(--accent); }
+
+  /* CELEBRATION */
+  .confetti-wrap {
+    position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute; width: 8px; height: 8px; border-radius: 2px;
+    animation: confettiFall 2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+    100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .builder-layout{ grid-template-columns:1fr; }
+    .flowchart-area{ grid-template-columns:1fr; }
+    .trouble-layout{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">💻</div>
+    <div>
+      <div class="logo-text">TKJ SIMULATOR</div>
+      <div class="logo-sub">Hardware & Software · Komputer Dasar</div>
+    </div>
+  </div>
+  <div class="score-bar">
+    <div class="score-item">
+      <div class="score-label">XP</div>
+      <div class="score-val" id="xpVal">0</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">Level</div>
+      <div class="score-val" id="lvlVal">1</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">Combo</div>
+      <div class="score-val" id="comboVal">x1</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(0)">🖥️ Rakit PC<span class="tab-num">1</span></button>
+  <button class="tab" onclick="switchTab(1)">🎯 Kategori Hunt<span class="tab-num">2</span></button>
+  <button class="tab" onclick="switchTab(2)">⚡ Cara Kerja<span class="tab-num">3</span></button>
+  <button class="tab" onclick="switchTab(3)">🔧 Troubleshoot<span class="tab-num">4</span></button>
+</div>
+
+<div class="main">
+
+<!-- ===== TAB 1: RAKIT PC ===== -->
+<div class="screen active" id="screen0">
+  <div class="builder-layout">
+
+    <!-- PARTS PANEL -->
+    <div class="parts-panel">
+      <div class="panel-title"><div class="dot"></div>KOMPONEN TERSEDIA</div>
+      <div id="partsList"></div>
+    </div>
+
+    <!-- PC CASE -->
+    <div class="pc-area">
+      <div class="panel-title"><div class="dot"></div>UNIT KOMPUTER — Drag & pasang komponen!</div>
+      <div class="pc-case" id="pcCase"></div>
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="checkBuild()">✓ CEK RAKITAN</button>
+        <button class="btn btn-danger" onclick="resetBuild()">↺ RESET</button>
+      </div>
+    </div>
+
+    <!-- INFO PANEL -->
+    <div class="info-panel">
+      <div class="panel-title"><div class="dot"></div>INFO KOMPONEN</div>
+      <div class="info-box" id="infoBox">
+        <div style="color:var(--text2);font-size:13px;text-align:center;padding-top:30px;">
+          🖱️ Hover pada komponen<br>untuk melihat informasi
+        </div>
+      </div>
+      <div class="progress-ring">
+        <svg width="120" height="120" class="ring-svg">
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+          <text x="60" y="56" text-anchor="middle" class="ring-text" id="ringPct">0%</text>
+          <text x="60" y="72" text-anchor="middle" class="ring-label">TERPASANG</text>
+        </svg>
+      </div>
+      <div style="text-align:center;font-size:12px;color:var(--text2);margin-top:4px;">
+        <span id="slotsFilled">0</span>/<span id="slotsTotal">0</span> komponen
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: KATEGORI HUNT ===== -->
+<div class="screen" id="screen1">
+  <div class="hunt-header">
+    <div class="hunt-title">⚡ KATEGORI HUNT</div>
+    <div class="hunt-sub">Klik item, lalu pilih kategorinya: Hardware atau Software?</div>
+  </div>
+  <div class="conveyor">
+    <div class="conveyor-label">📦 Item — Pilih salah satu, lalu tentukan kategorinya</div>
+    <div class="conveyor-track" id="huntItems"></div>
+  </div>
+  <div class="bins">
+    <div class="bin hw-bin" id="hwBin" onclick="classify('hardware')">
+      <div class="bin-title hw">🔩 HARDWARE</div>
+      <div class="bin-count">Perangkat Keras — dapat disentuh secara fisik</div>
+      <div class="bin-items" id="hwBinItems"></div>
+    </div>
+    <div class="bin sw-bin" id="swBin" onclick="classify('software')">
+      <div class="bin-title sw">💿 SOFTWARE</div>
+      <div class="bin-count">Perangkat Lunak — program & sistem</div>
+      <div class="bin-items" id="swBinItems"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: CARA KERJA ===== -->
+<div class="screen" id="screen2">
+  <div class="flowchart-area">
+    <div class="process-menu">
+      <div class="panel-title"><div class="dot"></div>PILIH PROSES</div>
+      <button class="process-btn active" onclick="showProcess(0,this)"><span class="p-icon">🔄</span> Booting Komputer</button>
+      <button class="process-btn" onclick="showProcess(1,this)"><span class="p-icon">💾</span> Cara Kerja CPU</button>
+      <button class="process-btn" onclick="showProcess(2,this)"><span class="p-icon">📡</span> Input → Output</button>
+      <button class="process-btn" onclick="showProcess(3,this)"><span class="p-icon">🧠</span> RAM & Storage</button>
+      <button class="process-btn" onclick="showProcess(4,this)"><span class="p-icon">🖥️</span> OS & Aplikasi</button>
+    </div>
+    <div class="flow-display">
+      <div class="flow-title" id="flowTitle">🔄 Proses Booting Komputer</div>
+      <div class="flow-steps" id="flowSteps"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 4: TROUBLESHOOT ===== -->
+<div class="screen" id="screen3">
+  <div class="trouble-layout">
+    <div class="monitor-wrap">
+      <div class="panel-title"><div class="dot"></div>SYSTEM MONITOR</div>
+      <div class="monitor-screen" id="sysMonitor">
+        <div id="logArea"></div>
+        <span class="blink">▌</span>
+      </div>
+    </div>
+    <div class="scenario-panel">
+      <div class="panel-title"><div class="dot"></div>SKENARIO MASALAH</div>
+      <div class="scenario-card" id="scenarioCard"></div>
+      <div class="solution-options" id="solutionOptions"></div>
+      <button class="btn btn-primary" onclick="nextScenario()" style="width:100%;margin-top:12px;">
+        SKENARIO BERIKUTNYA →
+      </button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="toast" id="toast"></div>
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<script>
+// ================== DATA ==================
+const parts = [
+  { id:'cpu', name:'Processor (CPU)', icon:'🔲', type:'hardware', slot:'slot-cpu',
+    desc:'Otak komputer. Memproses semua instruksi & kalkulasi. Contoh: Intel Core i7, AMD Ryzen 5.' },
+  { id:'ram', name:'RAM', icon:'📊', type:'hardware', slot:'slot-ram',
+    desc:'Random Access Memory. Memori sementara yang menyimpan data aktif. Semakin besar, semakin lancar.' },
+  { id:'hdd', name:'Hard Disk (HDD/SSD)', icon:'💾', type:'hardware', slot:'slot-storage',
+    desc:'Media penyimpanan permanen. HDD menggunakan piringan magnetik, SSD menggunakan flash memory.' },
+  { id:'gpu', name:'VGA Card (GPU)', icon:'🎮', type:'hardware', slot:'slot-gpu',
+    desc:'Graphics Processing Unit. Memproses grafis & video. Penting untuk gaming & desain grafis.' },
+  { id:'mobo', name:'Motherboard', icon:'🔌', type:'hardware', slot:'slot-mobo',
+    desc:'Papan induk. Menghubungkan semua komponen. Menentukan kompatibilitas hardware.' },
+  { id:'psu', name:'Power Supply (PSU)', icon:'⚡', type:'hardware', slot:'slot-psu',
+    desc:'Mengubah arus listrik AC menjadi DC untuk komputer. Watt = kapasitas daya.' },
+  { id:'os', name:'Sistem Operasi', icon:'🪟', type:'software', slot:'slot-os',
+    desc:'Software dasar yang mengelola hardware & software lain. Contoh: Windows 11, Linux, macOS.' },
+  { id:'app', name:'Aplikasi', icon:'📱', type:'software', slot:'slot-app',
+    desc:'Program untuk kebutuhan spesifik. Contoh: Microsoft Office, Chrome, Photoshop, VSCode.' },
+];
+
+const slots = [
+  { id:'slot-mobo', label:'Motherboard', badge:'HW', badgeClass:'hw', accepts:'mobo' },
+  { id:'slot-cpu', label:'Processor', badge:'HW', badgeClass:'hw', accepts:'cpu' },
+  { id:'slot-ram', label:'Memory', badge:'HW', badgeClass:'hw', accepts:'ram' },
+  { id:'slot-storage', label:'Storage', badge:'HW', badgeClass:'hw', accepts:'hdd' },
+  { id:'slot-gpu', label:'GPU', badge:'HW', badgeClass:'hw', accepts:'gpu' },
+  { id:'slot-psu', label:'Power Supply', badge:'HW', badgeClass:'hw', accepts:'psu' },
+  { id:'slot-os', label:'OS', badge:'SW', badgeClass:'sw', accepts:'os' },
+  { id:'slot-app', label:'Aplikasi', badge:'SW', badgeClass:'sw', accepts:'app' },
+];
+
+const huntItems = [
+  { name:'CPU Intel', emoji:'🔲', category:'hardware' },
+  { name:'Windows 11', emoji:'🪟', category:'software' },
+  { name:'RAM DDR5', emoji:'📊', category:'hardware' },
+  { name:'Adobe Photoshop', emoji:'🎨', category:'software' },
+  { name:'SSD NVMe', emoji:'💾', category:'hardware' },
+  { name:'Google Chrome', emoji:'🌐', category:'software' },
+  { name:'VGA Card', emoji:'🎮', category:'hardware' },
+  { name:'Microsoft Word', emoji:'📝', category:'software' },
+  { name:'Motherboard', emoji:'🔌', category:'hardware' },
+  { name:'Antivirus', emoji:'🛡️', category:'software' },
+  { name:'Monitor', emoji:'🖥️', category:'hardware' },
+  { name:'MySQL', emoji:'🗄️', category:'software' },
+  { name:'Keyboard', emoji:'⌨️', category:'hardware' },
+  { name:'Linux Ubuntu', emoji:'🐧', category:'software' },
+  { name:'Power Supply', emoji:'⚡', category:'hardware' },
+  { name:'Visual Studio', emoji:'💻', category:'software' },
+  { name:'Printer', emoji:'🖨️', category:'hardware' },
+  { name:'Zoom Meeting', emoji:'📹', category:'software' },
+];
+
+const processes = [
+  {
+    title: '🔄 Proses Booting Komputer',
+    steps: [
+      { icon:'⚡', color:'#ff6b35', title:'Power On', badge:'HARDWARE', badgeClass:'hw',
+        desc:'Tombol power ditekan → PSU mengalirkan daya ke seluruh komponen hardware.' },
+      { icon:'🔲', color:'#ffd700', title:'POST (Power-On Self Test)', badge:'FIRMWARE', badgeClass:'',
+        desc:'BIOS/UEFI menjalankan POST — mengecek CPU, RAM, Storage, dan perangkat keras lain.' },
+      { icon:'💾', color:'#00d4ff', title:'Load Bootloader', badge:'SOFTWARE', badgeClass:'sw',
+        desc:'BIOS mencari bootloader di storage (MBR/GPT) untuk memulai proses load OS.' },
+      { icon:'🪟', color:'#7cff6b', title:'Load Kernel OS', badge:'SOFTWARE', badgeClass:'sw',
+        desc:'Kernel sistem operasi dimuat ke RAM. Inisialisasi driver dan layanan sistem.' },
+      { icon:'🖥️', color:'#a78bfa', title:'Desktop Siap', badge:'SELESAI', badgeClass:'',
+        desc:'OS sepenuhnya aktif, desktop tampil, dan komputer siap digunakan!' },
+    ]
+  },
+  {
+    title: '💾 Cara Kerja CPU',
+    steps: [
+      { icon:'📥', color:'#ff6b35', title:'Fetch (Ambil Instruksi)', badge:'STEP 1', badgeClass:'',
+        desc:'CPU mengambil instruksi dari RAM melalui bus sistem.' },
+      { icon:'🔍', color:'#ffd700', title:'Decode (Terjemahkan)', badge:'STEP 2', badgeClass:'',
+        desc:'Control Unit menerjemahkan instruksi menjadi sinyal yang dimengerti CPU.' },
+      { icon:'🔲', color:'#00d4ff', title:'Execute (Eksekusi)', badge:'STEP 3', badgeClass:'',
+        desc:'ALU (Arithmetic Logic Unit) memproses kalkulasi dan operasi logika.' },
+      { icon:'📤', color:'#7cff6b', title:'Write Back (Simpan Hasil)', badge:'STEP 4', badgeClass:'',
+        desc:'Hasil disimpan kembali ke register atau RAM untuk digunakan selanjutnya.' },
+      { icon:'🔁', color:'#a78bfa', title:'Siklus Berulang', badge:'LOOP', badgeClass:'',
+        desc:'Proses ini berulang miliaran kali per detik (diukur dalam GHz = Gigahertz).' },
+    ]
+  },
+  {
+    title: '📡 Alur Input → Output',
+    steps: [
+      { icon:'⌨️', color:'#ff6b35', title:'Input Device', badge:'HARDWARE', badgeClass:'hw',
+        desc:'Pengguna memberi input via keyboard, mouse, scanner, microphone, kamera, dll.' },
+      { icon:'🔌', color:'#ffd700', title:'Proses di CPU', badge:'PROSES', badgeClass:'',
+        desc:'CPU memproses data input menggunakan instruksi dari software/OS.' },
+      { icon:'📊', color:'#00d4ff', title:'Data di RAM', badge:'MEMORI', badgeClass:'',
+        desc:'Data sementara disimpan di RAM selama proses berlangsung.' },
+      { icon:'🖥️', color:'#7cff6b', title:'Output Device', badge:'HARDWARE', badgeClass:'hw',
+        desc:'Hasil ditampilkan melalui monitor, speaker, printer, atau perangkat output lain.' },
+    ]
+  },
+  {
+    title: '🧠 RAM & Storage — Bedanya Apa?',
+    steps: [
+      { icon:'📊', color:'#ff6b35', title:'RAM — Memori Kerja', badge:'VOLATILE', badgeClass:'',
+        desc:'Cepat tapi sementara. Data hilang saat listrik mati. Diukur dalam GB (4-64 GB).' },
+      { icon:'💾', color:'#ffd700', title:'HDD — Hard Disk', badge:'NON-VOLATILE', badgeClass:'',
+        desc:'Lambat tapi permanen. Piringan magnetik berputar. Kapasitas besar, harga murah.' },
+      { icon:'⚡', color:'#00d4ff', title:'SSD — Solid State Drive', badge:'NON-VOLATILE', badgeClass:'',
+        desc:'Cepat dan permanen. Tidak ada bagian bergerak. Lebih mahal dari HDD.' },
+      { icon:'🔄', color:'#7cff6b', title:'Cara Kerja Bersama', badge:'SISTEM', badgeClass:'',
+        desc:'OS & aplikasi ada di storage. Saat dijalankan, dimuat ke RAM untuk diproses CPU.' },
+    ]
+  },
+  {
+    title: '🖥️ Hubungan OS & Aplikasi',
+    steps: [
+      { icon:'⚡', color:'#ff6b35', title:'Hardware Layer', badge:'FISIK', badgeClass:'hw',
+        desc:'Semua perangkat keras: CPU, RAM, HDD, GPU, dll. Lapisan paling bawah.' },
+      { icon:'🪟', color:'#ffd700', title:'Sistem Operasi (OS)', badge:'SYSTEM SW', badgeClass:'sw',
+        desc:'OS mengelola hardware dan menyediakan antarmuka untuk software di atasnya.' },
+      { icon:'⚙️', color:'#00d4ff', title:'Driver & Middleware', badge:'SYSTEM SW', badgeClass:'sw',
+        desc:'Driver menghubungkan OS dengan hardware spesifik (printer, GPU, sound card).' },
+      { icon:'📱', color:'#7cff6b', title:'Aplikasi / App', badge:'APP SW', badgeClass:'sw',
+        desc:'Software yang digunakan user: Office, Browser, Game, IDE, dll. Layer paling atas.' },
+      { icon:'👤', color:'#a78bfa', title:'User (Pengguna)', badge:'INTERAKSI', badgeClass:'',
+        desc:'Pengguna berinteraksi dengan aplikasi, tidak langsung ke hardware.' },
+    ]
+  },
+];
+
+const scenarios = [
+  {
+    title: '❌ Komputer Tidak Bisa Nyala',
+    desc: 'Saat tombol power ditekan, tidak ada respon sama sekali. Layar gelap, kipas tidak berputar.',
+    logs: [
+      {t:'log-warn', m:'[BOOT] Power signal not detected...'},
+      {t:'log-err', m:'[PSU] No power output detected'},
+      {t:'log-err', m:'[SYSTEM] Boot failed — no power'},
+    ],
+    options: [
+      { text: 'A. Ganti RAM dengan yang baru', correct: false },
+      { text: 'B. Cek kabel power & kondisi PSU', correct: true },
+      { text: 'C. Install ulang sistem operasi', correct: false },
+      { text: 'D. Bersihkan layar monitor', correct: false },
+    ],
+    explanation: '✅ Benar! Jika komputer tidak bisa nyala, pertama cek sambungan kabel power dan kondisi PSU (Power Supply Unit).'
+  },
+  {
+    title: '🐌 Komputer Sangat Lambat',
+    desc: 'Komputer terasa sangat lambat. Membuka aplikasi butuh 2-3 menit. CPU usage 100% terus.',
+    logs: [
+      {t:'log-warn', m:'[CPU] Usage: 100% — overloaded'},
+      {t:'log-warn', m:'[RAM] Available: 128MB / 4096MB'},
+      {t:'log-err', m:'[PERF] System performance critical'},
+    ],
+    options: [
+      { text: 'A. Tambah kapasitas RAM', correct: true },
+      { text: 'B. Ganti kabel HDMI monitor', correct: false },
+      { text: 'C. Ganti keyboard dengan yang baru', correct: false },
+      { text: 'D. Matikan UPS', correct: false },
+    ],
+    explanation: '✅ Benar! RAM hampir habis. Menambah RAM memungkinkan lebih banyak program berjalan sekaligus tanpa membebani CPU.'
+  },
+  {
+    title: '🔵 Blue Screen of Death (BSOD)',
+    desc: 'Muncul layar biru dengan kode error. Komputer restart sendiri berulang kali.',
+    logs: [
+      {t:'log-err', m:'[KERNEL] CRITICAL_PROCESS_DIED'},
+      {t:'log-err', m:'[DRIVER] Driver conflict detected'},
+      {t:'log-warn', m:'[OS] Attempting recovery...'},
+      {t:'log-err', m:'[BSOD] System halted — 0x0000007E'},
+    ],
+    options: [
+      { text: 'A. Bersihkan debu pada CPU fan', correct: false },
+      { text: 'B. Ganti kabel VGA', correct: false },
+      { text: 'C. Update/rollback driver yang bermasalah', correct: true },
+      { text: 'D. Tambah kapasitas HDD', correct: false },
+    ],
+    explanation: '✅ Benar! BSOD sering disebabkan driver yang rusak/konflik. Update atau rollback driver (terutama GPU/chipset) adalah solusinya.'
+  },
+  {
+    title: '📵 Monitor Tidak Menampilkan Gambar',
+    desc: 'Komputer menyala (ada suara POST), tapi monitor tetap hitam dan menampilkan "No Signal".',
+    logs: [
+      {t:'log-ok', m:'[BIOS] POST completed — OK'},
+      {t:'log-ok', m:'[CPU] Running normally'},
+      {t:'log-warn', m:'[DISPLAY] No video signal output'},
+      {t:'log-err', m:'[GPU] Display connection failed'},
+    ],
+    options: [
+      { text: 'A. Format ulang hard disk', correct: false },
+      { text: 'B. Cek koneksi kabel VGA/HDMI & port GPU', correct: true },
+      { text: 'C. Tambah kapasitas RAM', correct: false },
+      { text: 'D. Install ulang Windows', correct: false },
+    ],
+    explanation: '✅ Benar! Pesan "No Signal" artinya monitor tidak menerima sinyal dari GPU. Cek kabel video (HDMI/VGA/DisplayPort) dan pastikan terpasang di port yang benar (GPU dedicated, bukan onboard).'
+  },
+];
+
+// ================== STATE ==================
+let xp = 0, level = 1, combo = 1;
+let draggedPart = null;
+let slotMap = {}; // slotId -> partId
+let selectedHuntItem = null;
+let huntQueue = [...huntItems].sort(()=>Math.random()-0.5);
+let huntDone = { hardware: [], software: [] };
+let currentScenario = 0;
+
+// ================== INIT ==================
+function init() {
+  initBuilder();
+  initHunt();
+  showProcess(0, document.querySelector('.process-btn'));
+  loadScenario(0);
+  startSystemLog();
+}
+
+// ================== XP ==================
+function addXP(amount) {
+  xp += amount * combo;
+  combo = Math.min(combo + 0.5, 5);
+  if(xp >= level * 100) { level++; showToast(`🚀 LEVEL UP! Level ${level}!`, 'info'); }
+  document.getElementById('xpVal').textContent = xp;
+  document.getElementById('lvlVal').textContent = level;
+  document.getElementById('comboVal').textContent = 'x' + combo.toFixed(1).replace('.0','');
+}
+
+function breakCombo() {
+  combo = 1;
+  document.getElementById('comboVal').textContent = 'x1';
+}
+
+// ================== TOAST ==================
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.className = `toast ${type} show`;
+  t.innerHTML = (type==='success'?'✅':type==='error'?'❌':'ℹ️') + ' ' + msg;
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+// ================== CONFETTI ==================
+function celebrate() {
+  const wrap = document.getElementById('confettiWrap');
+  wrap.innerHTML = '';
+  const colors = ['#00d4ff','#ff6b35','#7cff6b','#ffd700','#a78bfa'];
+  for(let i=0;i<40;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random()*100+'vw';
+    c.style.top = '-10px';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = Math.random()*1.5+'s';
+    c.style.animationDuration = (1.5+Math.random())+'s';
+    wrap.appendChild(c);
+  }
+  setTimeout(()=>wrap.innerHTML='', 3000);
+}
+
+// ================== TABS ==================
+function switchTab(idx) {
+  document.querySelectorAll('.screen').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+}
+
+// ================== BUILDER ==================
+function initBuilder() {
+  // Render parts
+  const list = document.getElementById('partsList');
+  list.innerHTML = parts.map(p => `
+    <div class="part-item" draggable="true" id="part-${p.id}"
+      onmouseenter="showInfo('${p.id}')"
+      ondragstart="onDragStart(event,'${p.id}')"
+      ondragend="onDragEnd(event)">
+      <span class="part-icon">${p.icon}</span>
+      <div>
+        <div class="part-name">${p.name}</div>
+      </div>
+      <span class="part-type ${p.type==='software'?'soft':''}">${p.type.toUpperCase()}</span>
+    </div>
+  `).join('');
+
+  // Render slots
+  const pc = document.getElementById('pcCase');
+  pc.innerHTML = slots.map(s => `
+    <div class="slot empty" id="${s.id}"
+      ondragover="onDragOver(event)" ondrop="onDrop(event,'${s.id}','${s.accepts}')"
+      ondragenter="onDragEnter(event)" ondragleave="onDragLeave(event)">
+      <span class="slot-label">${s.label}</span>
+      <span class="slot-badge ${s.badgeClass}">${s.badge}</span>
+      <div style="width:100%;display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <span style="font-size:24px;color:var(--text2)">?</span>
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text2)">${s.label}</div>
+          <div style="font-size:10px;color:var(--border)">Drag komponen di sini</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('slotsTotal').textContent = slots.length;
+  updateRing();
+}
+
+function onDragStart(e, partId) {
+  draggedPart = partId;
+  e.dataTransfer.effectAllowed = 'move';
+  setTimeout(()=>document.getElementById('part-'+partId)?.classList.add('dragging'),0);
+}
+function onDragEnd(e) {
+  document.querySelectorAll('.part-item').forEach(el=>el.classList.remove('dragging'));
+}
+function onDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect='move'; }
+function onDragEnter(e) {
+  e.currentTarget.classList.add('drag-over');
+  document.getElementById('pcCase').classList.add('drag-over');
+}
+function onDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function onDrop(e, slotId, accepts) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  document.getElementById('pcCase').classList.remove('drag-over');
+  if(!draggedPart) return;
+
+  const part = parts.find(p=>p.id===draggedPart);
+  if(!part) return;
+
+  if(slotMap[slotId]) { showToast('Slot sudah terisi!','error'); return; }
+
+  // Check if part already placed
+  const alreadyInSlot = Object.values(slotMap).includes(draggedPart);
+  if(alreadyInSlot) { showToast('Komponen sudah terpasang!','error'); return; }
+
+  slotMap[slotId] = draggedPart;
+  renderSlot(slotId, part);
+
+  // Hide from parts list
+  const partEl = document.getElementById('part-'+draggedPart);
+  if(partEl) partEl.style.opacity = '0.3';
+
+  draggedPart = null;
+  updateRing();
+}
+
+function renderSlot(slotId, part) {
+  const slotEl = document.getElementById(slotId);
+  const slotDef = slots.find(s=>s.id===slotId);
+  const correct = part.id === slotDef.accepts;
+  slotEl.classList.remove('empty');
+  slotEl.classList.add(correct?'correct':'wrong');
+  slotEl.innerHTML = `
+    <span class="slot-label">${slotDef.label}</span>
+    <span class="slot-badge ${slotDef.badgeClass}">${slotDef.badge}</span>
+    <div class="slot-full">
+      <span class="slot-icon">${part.icon}</span>
+      <div>
+        <div class="slot-name">${part.name}</div>
+        <div class="slot-desc">${correct?'✅ Tepat!':'❌ Salah slot!'}</div>
+      </div>
+      <button class="remove-btn" onclick="removeFromSlot('${slotId}')">✕</button>
+    </div>
+  `;
+}
+
+function removeFromSlot(slotId) {
+  const partId = slotMap[slotId];
+  if(!partId) return;
+  delete slotMap[slotId];
+  const partEl = document.getElementById('part-'+partId);
+  if(partEl) partEl.style.opacity = '1';
+  const slotEl = document.getElementById(slotId);
+  const slotDef = slots.find(s=>s.id===slotId);
+  slotEl.classList.remove('correct','wrong');
+  slotEl.classList.add('empty');
+  slotEl.innerHTML = `
+    <span class="slot-label">${slotDef.label}</span>
+    <span class="slot-badge ${slotDef.badgeClass}">${slotDef.badge}</span>
+    <div style="width:100%;display:flex;align-items:center;gap:8px;margin-top:8px;">
+      <span style="font-size:24px;color:var(--text2)">?</span>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--text2)">${slotDef.label}</div>
+        <div style="font-size:10px;color:var(--border)">Drag komponen di sini</div>
+      </div>
+    </div>
+  `;
+  updateRing();
+}
+
+function updateRing() {
+  const filled = Object.keys(slotMap).length;
+  const total = slots.length;
+  const pct = Math.round((filled/total)*100);
+  const dash = 314;
+  document.getElementById('ringFill').style.strokeDashoffset = dash - (dash * pct/100);
+  document.getElementById('ringPct').textContent = pct+'%';
+  document.getElementById('slotsFilled').textContent = filled;
+}
+
+function checkBuild() {
+  let correct = 0, wrong = 0;
+  for(const [slotId, partId] of Object.entries(slotMap)) {
+    const slotDef = slots.find(s=>s.id===slotId);
+    if(partId === slotDef.accepts) correct++;
+    else wrong++;
+  }
+  const total = slots.length;
+  if(correct === total) {
+    celebrate();
+    addXP(50);
+    showToast(`🎉 SEMPURNA! Semua ${total} komponen benar! +50 XP`, 'success');
+  } else if(correct > 0) {
+    addXP(correct * 5);
+    showToast(`✅ ${correct} benar, ❌ ${wrong} salah. +${correct*5} XP`, 'info');
+    breakCombo();
+  } else {
+    showToast('❌ Belum ada yang benar. Coba lagi!', 'error');
+    breakCombo();
+  }
+}
+
+function resetBuild() {
+  slotMap = {};
+  initBuilder();
+  showToast('↺ Direset!', 'info');
+}
+
+function showInfo(partId) {
+  const p = parts.find(x=>x.id===partId);
+  if(!p) return;
+  const box = document.getElementById('infoBox');
+  box.className = 'info-box active';
+  box.innerHTML = `
+    <div class="info-title">${p.icon} ${p.name}</div>
+    <span class="info-category ${p.type}">${p.type.toUpperCase()}</span>
+    <div style="font-size:13px;line-height:1.6;color:var(--text2);margin-top:6px;">${p.desc}</div>
+  `;
+}
+
+// ================== HUNT ==================
+function initHunt() {
+  renderHuntItems();
+}
+
+function renderHuntItems() {
+  const track = document.getElementById('huntItems');
+  track.innerHTML = huntQueue.map((item,i) => `
+    <div class="item-card" id="hunt-${i}" onclick="selectHuntItem(${i})">
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-name">${item.name}</div>
+    </div>
+  `).join('');
+}
+
+function selectHuntItem(idx) {
+  document.querySelectorAll('.item-card').forEach(c=>c.classList.remove('selected'));
+  const card = document.getElementById('hunt-'+idx);
+  if(card) { card.classList.add('selected'); selectedHuntItem = idx; }
+}
+
+function classify(category) {
+  if(selectedHuntItem === null) { showToast('Pilih item dulu!','error'); return; }
+  const item = huntQueue[selectedHuntItem];
+  if(!item) return;
+  const card = document.getElementById('hunt-'+selectedHuntItem);
+  if(!card) return;
+
+  const correct = item.category === category;
+  if(correct) {
+    card.classList.add('correct-anim');
+    huntDone[category].push(item);
+    addXP(10);
+    showToast(`✅ ${item.name} → ${category.toUpperCase()}! +10 XP`, 'success');
+    if(combo>2) showToast(`🔥 COMBO x${combo}!`, 'info');
+    updateBins();
+    setTimeout(()=>{
+      huntQueue.splice(selectedHuntItem,1);
+      selectedHuntItem = null;
+      if(huntQueue.length===0) {
+        celebrate();
+        showToast('🎉 SEMUA ITEM SELESAI! Keren!','success');
+        huntQueue = [...huntItems].sort(()=>Math.random()-0.5);
+        huntDone = {hardware:[],software:[]};
+        setTimeout(()=>{ renderHuntItems(); updateBins(); },1000);
+      } else {
+        renderHuntItems();
+      }
+    },600);
+  } else {
+    card.classList.add('wrong-anim');
+    breakCombo();
+    showToast(`❌ ${item.name} bukan ${category}. Coba lagi!`, 'error');
+    setTimeout(()=>card.classList.remove('wrong-anim','selected'),600);
+    selectedHuntItem = null;
+  }
+}
+
+function updateBins() {
+  document.getElementById('hwBinItems').innerHTML =
+    huntDone.hardware.map(i=>`<span class="bin-tag hw">${i.emoji} ${i.name}</span>`).join('');
+  document.getElementById('swBinItems').innerHTML =
+    huntDone.software.map(i=>`<span class="bin-tag sw">${i.emoji} ${i.name}</span>`).join('');
+}
+
+// ================== PROCESS ==================
+function showProcess(idx, btn) {
+  document.querySelectorAll('.process-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const proc = processes[idx];
+  document.getElementById('flowTitle').textContent = proc.title;
+  const stepsEl = document.getElementById('flowSteps');
+  stepsEl.innerHTML = '';
+  proc.steps.forEach((step,i) => {
+    const isLast = i === proc.steps.length - 1;
+    const div = document.createElement('div');
+    div.className = 'flow-step';
+    div.style.animationDelay = (i*0.12)+'s';
+    div.innerHTML = `
+      <div class="step-line">
+        <div class="step-node" style="background:${step.color}22;border-color:${step.color}">
+          <span style="font-size:18px">${step.icon}</span>
+        </div>
+        ${!isLast?`<div class="step-connector" style="background:linear-gradient(to bottom,${step.color},transparent)"></div>`:''}
+      </div>
+      <div class="step-content">
+        ${step.badge?`<span class="step-badge" style="background:${step.color}22;color:${step.color};border:1px solid ${step.color}44">${step.badge}</span>`:''}
+        <div class="step-title">${step.title}</div>
+        <div class="step-desc">${step.desc}</div>
+      </div>
+    `;
+    stepsEl.appendChild(div);
+  });
+}
+
+// ================== TROUBLESHOOT ==================
+let logTimer = null;
+function startSystemLog() {
+  const lines = [
+    {t:'log-ok',m:'[SYSTEM] TKJ Simulator v2.0 initialized'},
+    {t:'log-ok',m:'[CPU] Processor: Intel Core i7 — OK'},
+    {t:'log-ok',m:'[RAM] 16GB DDR5 detected — OK'},
+    {t:'log-ok',m:'[SSD] 512GB NVMe — OK'},
+    {t:'log-info',m:'[NET] Network adapter ready'},
+    {t:'log-ok',m:'[GPU] RTX 4060 — ACTIVE'},
+    {t:'log-warn',m:'[TEMP] CPU Temp: 72°C — warm'},
+    {t:'log-ok',m:'[OS] Windows 11 running'},
+  ];
+  const area = document.getElementById('logArea');
+  let i = 0;
+  function addLine() {
+    if(i >= lines.length) return;
+    const div = document.createElement('div');
+    div.className = `log-line ${lines[i].t}`;
+    div.textContent = lines[i].m;
+    area.appendChild(div);
+    i++;
+    setTimeout(addLine, 350);
+  }
+  addLine();
+}
+
+function loadScenario(idx) {
+  currentScenario = idx % scenarios.length;
+  const sc = scenarios[currentScenario];
+  document.getElementById('scenarioCard').innerHTML = `
+    <div class="scenario-title">${sc.title}</div>
+    <div class="scenario-desc">${sc.desc}</div>
+  `;
+  document.getElementById('solutionOptions').innerHTML = sc.options.map((opt,i)=>`
+    <button class="sol-btn" onclick="checkSolution(${i})">${opt.text}</button>
+  `).join('');
+
+  // Load logs
+  const area = document.getElementById('logArea');
+  area.innerHTML = '';
+  sc.logs.forEach((l,i)=>{
+    setTimeout(()=>{
+      const div = document.createElement('div');
+      div.className = `log-line ${l.t}`;
+      div.textContent = l.m;
+      area.appendChild(div);
+    }, i*400);
+  });
+}
+
+function checkSolution(idx) {
+  const sc = scenarios[currentScenario];
+  const btns = document.querySelectorAll('.sol-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(sc.options[idx].correct) {
+    btns[idx].classList.add('correct');
+    addXP(20);
+    celebrate();
+    showToast(sc.explanation, 'success');
+    const area = document.getElementById('logArea');
+    const div = document.createElement('div');
+    div.className = 'log-line log-ok';
+    div.textContent = '[SOLVED] Problem resolved! System OK.';
+    area.appendChild(div);
+  } else {
+    btns[idx].classList.add('wrong');
+    breakCombo();
+    showToast('❌ Bukan solusi yang tepat. Lihat penjelasan!', 'error');
+    // Reveal correct
+    sc.options.forEach((opt,i)=>{ if(opt.correct) btns[i].classList.add('correct'); });
+    setTimeout(()=>showToast(sc.explanation, 'info'), 1500);
+  }
+}
+
+function nextScenario() {
+  loadScenario(currentScenario + 1);
+  showToast('➡️ Skenario baru dimuat!', 'info');
+}
+
+// ================== START ==================
+init();
+</script>
+</body>
+</html>
